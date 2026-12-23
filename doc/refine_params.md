@@ -44,3 +44,5 @@ The block named `&REFINE_PARAMS` contains the parameters related to grid refinem
 | `var_cut_refine`    | `real` | -1.0  | Refinement map strategy: threshold used on the refinement map to allow refinements. |
 | `aexp_lock_refine`  | `real` | -1.0  | Activate progressive unlocking of levels when expansion factor doubles. This is used in cosmological simulations to enforce a quasi-constant resolution in physical units although length scales are in comoving units. The maximum level set by `levelmax` is activated after `aexp=aexp_lock_refine`. |
 | `pic_lock_refine`   | `logical` | `.false.` | Lock particle-mesh refinement until `aexp >= aexp_lock_refine` |
+| `refine_scheme`     | `character` | `'none'` | Scaling of `m_refine` with the physical cell size `dx`. `'none'`: no scaling. `'hybrid'`: `m_refine` is multiplied by `max[1,(2*dr_min_pkpc/dx)**3]`, so that refinement below `2*dr_min_pkpc` is suppressed but never forbidden. Requires `cosmo=.true.`, and cannot be used with `aexp_lock_refine`. |
+| `dr_min_pkpc`       | `real` | -1.0  | Reference physical scale in proper kpc used by `refine_scheme='hybrid'`. Must be positive in that case. |
