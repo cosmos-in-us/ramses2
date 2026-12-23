@@ -190,6 +190,8 @@ subroutine m_read_params(pst)
   integer::ivar_refine=-1 ! Variable index for refinement
   real(kind=8)::aexp_lock_refine=-1.0
   logical::pic_lock_refine=.false.
+  character(LEN=16)::refine_scheme='none' ! Mass threshold scaling: none or hybrid
+  real(kind=8)::dr_min_pkpc=-1.0 ! Reference physical scale in proper kpc
 
   ! Default units
   real(kind=8)::units_density=1.0 ! [g/cm^3]
@@ -708,7 +710,8 @@ subroutine m_read_params(pst)
        & ,m_refine,mass_sph,err_grad_d,err_grad_p,err_grad_u &
        & ,floor_d,floor_u,floor_p,ivar_refine,var_cut_refine &
        & ,interpol_var,interpol_type &
-       & ,aexp_lock_refine,pic_lock_refine,sink_refine
+       & ,aexp_lock_refine,pic_lock_refine,sink_refine &
+       & ,refine_scheme,dr_min_pkpc
   ! Units parameters
   namelist/units_params/units_density,units_time,units_length,units_np
   ! Boundary conditions parameters
@@ -1207,6 +1210,29 @@ subroutine m_read_params(pst)
      initfile  (i)= ' '
      jeans_refine(i)=-1.0
   end do
+
+  !-----------------------------------
+  ! Check mass threshold scaling parameters
+  !-----------------------------------
+  select case(trim(refine_scheme))
+  case('none')
+  case('hybrid')
+     if(.not.cosmo)then
+        write(*,*)'Error: refine_scheme=hybrid requires cosmo=.true.'
+        nml_ok=.false.
+     endif
+     if(dr_min_pkpc<=0d0)then
+        write(*,*)'Error: refine_scheme=hybrid requires dr_min_pkpc > 0'
+        nml_ok=.false.
+     endif
+     if(aexp_lock_refine>0d0)then
+        write(*,*)'Error: refine_scheme=hybrid and aexp_lock_refine cannot both be used'
+        nml_ok=.false.
+     endif
+  case default
+     write(*,*)'Error: unknown refine_scheme: ',trim(refine_scheme)
+     nml_ok=.false.
+  end select
 
   !-----------------------------------
   ! Check the length of initfile
@@ -1949,6 +1975,9 @@ subroutine m_read_params(pst)
   s%r%ivar_refine=ivar_refine
   s%r%aexp_lock_refine=aexp_lock_refine
   s%r%pic_lock_refine=pic_lock_refine
+  s%r%refine_scheme=refine_scheme
+  s%r%dr_min_pkpc=dr_min_pkpc
+  s%r%m_refine_base=m_refine
 
   s%r%interpol_var=interpol_var
   s%r%interpol_type=interpol_type

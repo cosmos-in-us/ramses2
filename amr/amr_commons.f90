@@ -228,6 +228,9 @@ module amr_commons
      integer::ivar_refine=-1 ! Variable index for refinement
      real(kind=8)::aexp_lock_refine=-1.0
      logical::pic_lock_refine=.false.
+     character(LEN=16)::refine_scheme='none' ! Mass threshold scaling: none or hybrid
+     real(kind=8)::dr_min_pkpc=-1.0 ! Reference physical scale in proper kpc
+     real(kind=8),dimension(1:MAXLEVEL)::m_refine_base=-1.0 ! m_refine from the namelist, before scaling
 
      ! Refinement parameters for hydro
      integer::interpol_var=0   ! Interpolated variables

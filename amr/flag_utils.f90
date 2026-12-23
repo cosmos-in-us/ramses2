@@ -351,6 +351,7 @@ recursive subroutine r_user_flag(pst,ilevel,input_size,noct,output_size)
   integer::next_noct
   integer::nflag, level_lock
   integer::rID
+  real(kind=8)::dx_pkpc
 
   if(pst%nLower>0)then
      rID = mdl_send_request(pst%s%mdl,MDL_USER_FLAG,pst%iUpper+1,input_size,output_size,ilevel)
@@ -367,6 +368,16 @@ recursive subroutine r_user_flag(pst,ilevel,input_size,noct,output_size)
               noct=pst%s%g%nflag
               return
            endif
+        endif
+     endif
+
+     ! Scale the mass threshold with the physical cell size
+     if(trim(pst%s%r%refine_scheme)=='hybrid')then
+        if(pst%s%r%m_refine_base(ilevel)>=0d0)then
+           ! boxlen_ini is in cMpc/h: convert to ckpc, then to pkpc
+           dx_pkpc=pst%s%g%boxlen_ini*1d5/pst%s%g%h0/2d0**ilevel*pst%s%g%aexp
+           pst%s%r%m_refine(ilevel)=pst%s%r%m_refine_base(ilevel) &
+                & *refine_factor_hybrid(dx_pkpc,pst%s%r%dr_min_pkpc)
         endif
      endif
 
@@ -693,6 +704,23 @@ subroutine sink_flag(s,p,ilevel)
 #endif
 #endif
 end subroutine sink_flag
+!############################################################
+!############################################################
+!############################################################
+!############################################################
+pure function refine_factor_hybrid(dx,dr) result(f)
+  implicit none
+  real(kind=8),intent(in)::dx ! Cell size [pkpc]
+  real(kind=8),intent(in)::dr ! Reference scale [pkpc]
+  real(kind=8)::f
+  ! ------------------------------------------------------------------
+  ! Factor applied to m_refine by the hybrid refinement criterion.
+  ! f=1 (quasi-Lagrangian) for dx>=2*dr, and f=(2*dr/dx)**3
+  ! (sub-Lagrangian) below, so that refinement is suppressed but
+  ! never forbidden.
+  ! ------------------------------------------------------------------
+  f=(2d0*dr/min(dx,2d0*dr))**3
+end function refine_factor_hybrid
 !############################################################
 !############################################################
 !############################################################
