@@ -50,6 +50,7 @@ end subroutine r_init_time
 
   ! Local variables
   integer::i
+  real(kind=8)::dx_ckpc
 
   if(r%nrestart==0.and.r%filetype.NE.'ramses')then
      if(r%cosmo)then
@@ -66,6 +67,13 @@ end subroutine r_init_time
   end if
 
   if(r%cosmo)then
+     ! Holdback: convert dr_min_pkpc into the release epoch of levelmax
+     if(trim(r%refine_scheme)=='holdback')then
+        ! boxlen_ini is in cMpc/h: dx_ckpc is the comoving cell size at levelmax
+        dx_ckpc=g%boxlen_ini*1d5/g%h0/2d0**r%nlevelmax
+        r%aexp_lock_refine=r%dr_min_pkpc/dx_ckpc
+        if(g%myid==1)write(*,'(" Holdback: levelmax is released at aexp=",F8.4)')r%aexp_lock_refine
+     endif
 
      ! Compute Friedman model look up table
      if(g%myid==1)write(*,*)'Computing Friedman model'

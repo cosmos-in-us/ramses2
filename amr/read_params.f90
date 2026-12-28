@@ -190,7 +190,7 @@ subroutine m_read_params(pst)
   integer::ivar_refine=-1 ! Variable index for refinement
   real(kind=8)::aexp_lock_refine=-1.0
   logical::pic_lock_refine=.false.
-  character(LEN=16)::refine_scheme='none' ! Mass threshold scaling: none or hybrid
+  character(LEN=16)::refine_scheme='none' ! Refinement scheme (see doc/refine_params.md)
   real(kind=8)::dr_min_pkpc=-1.0 ! Reference physical scale in proper kpc
 
   ! Default units
@@ -1216,17 +1216,17 @@ subroutine m_read_params(pst)
   !-----------------------------------
   select case(trim(refine_scheme))
   case('none')
-  case('hybrid')
+  case('hybrid','holdback')
      if(.not.cosmo)then
-        write(*,*)'Error: refine_scheme=hybrid requires cosmo=.true.'
+        write(*,*)'Error: refine_scheme=',trim(refine_scheme),' requires cosmo=.true.'
         nml_ok=.false.
      endif
      if(dr_min_pkpc<=0d0)then
-        write(*,*)'Error: refine_scheme=hybrid requires dr_min_pkpc > 0'
+        write(*,*)'Error: refine_scheme=',trim(refine_scheme),' requires dr_min_pkpc > 0'
         nml_ok=.false.
      endif
      if(aexp_lock_refine>0d0)then
-        write(*,*)'Error: refine_scheme=hybrid and aexp_lock_refine cannot both be used'
+        write(*,*)'Error: refine_scheme=',trim(refine_scheme),' and aexp_lock_refine cannot both be used'
         nml_ok=.false.
      endif
   case default
