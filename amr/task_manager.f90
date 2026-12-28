@@ -103,6 +103,7 @@ function worker_init(mdl) result(pst)
   use synchro_hydro_fine_module, only: r_synchro_hydro_fine, r_gravity_hydro_fine
   use source_hydro_fine_module, only: r_source_hydro_fine
   use interpol_phi_module, only: r_save_phi_old
+  use smooth_rho_module, only: r_smooth_rho
   use courant_fine_module, only: r_courant_fine
   use godunov_fine_module, only: r_godunov_fine,r_set_unew,r_set_uold,r_nimhd_fine
   use cooling_fine_module, only: r_cooling_fine
@@ -296,6 +297,7 @@ function worker_init(mdl) result(pst)
   call mdl_add_service(pst%s%mdl,MDL_COMPUTE_RHOMAX,         pst,C_FUNLOC(r_compute_rhomax),1,2,"compute_rhomax")
   call mdl_add_service(pst%s%mdl,MDL_BROADCAST_MULTIPOLE,    pst,C_FUNLOC(r_broadcast_multipole),storage_size(pst%s%g%multipole)/32,0,"broadcast_multipole")
   call mdl_add_service(pst%s%mdl,MDL_SAVE_PHI_OLD,           pst,C_FUNLOC(r_save_phi_old),1,0,"save_phi_old")
+  call mdl_add_service(pst%s%mdl,MDL_SMOOTH_RHO,             pst,C_FUNLOC(r_smooth_rho),1,0,"smooth_rho")
   call mdl_add_service(pst%s%mdl,MDL_FORCE_ANALYTIC,         pst,C_FUNLOC(r_force_analytic),1,0,"force_analytic")
   call mdl_add_service(pst%s%mdl,MDL_GRADIENT_PHI,           pst,C_FUNLOC(r_gradient_phi),2,0,"gradient_phi")
   call mdl_add_service(pst%s%mdl,MDL_COMPUTE_EPOT,           pst,C_FUNLOC(r_compute_epot),1,2,"compute_epot")

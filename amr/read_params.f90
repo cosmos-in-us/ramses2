@@ -369,6 +369,8 @@ subroutine m_read_params(pst)
   integer :: cg_levelmin=999   ! Min level for CG solver
   ! level < cg_levelmin uses fine multigrid
   ! level >=cg_levelmin uses conjugate gradient
+  logical :: smooth_gravity=.false. ! Smooth the Poisson source term
+  real(kind=8) :: dr_smooth_pkpc=-1.0 ! Smoothing scale in proper kpc
   logical :: fast_solver=.false.   ! Fast solver with MPI pre-fetch (memory intensive)
   integer :: part_mass_deposition_scheme=1     ! part mass deposition schemes (CIC 1, TSC 2, PCS 3)
   integer :: part_dep_algo=2                   ! part GPU CIC deposition algorithm
@@ -643,6 +645,7 @@ subroutine m_read_params(pst)
   ! Poisson solver parameters
   namelist/poisson_params/epsilon,nvcycle,mg_safe_mode_reset,ngridmax_mg,gravity_type,gravity_params &
        & ,cg_levelmin,cic_levelmax,fast_solver,gravity_test &
+       & ,smooth_gravity,dr_smooth_pkpc &
        & ,part_mass_deposition_scheme,part_dep_algo,part_force_interpolation_scheme &
        & ,star_mass_deposition_scheme,star_dep_algo,star_force_interpolation_scheme &
        & ,sink_mass_deposition_scheme,sink_dep_algo,sink_force_interpolation_scheme &
@@ -1256,6 +1259,29 @@ subroutine m_read_params(pst)
   endif
 
   !-----------------------------------
+  ! Check smoothed gravity parameters
+  !-----------------------------------
+  if(smooth_gravity)then
+     if(dr_smooth_pkpc<=0d0)dr_smooth_pkpc=dr_min_pkpc
+     if(dr_smooth_pkpc<=0d0)then
+        write(*,*)'Error: smooth_gravity requires dr_smooth_pkpc > 0 or dr_min_pkpc > 0'
+        nml_ok=.false.
+     else
+        write(*,'(" Smoothed gravity: dr_smooth_pkpc=",1PE10.3)')dr_smooth_pkpc
+     endif
+     if(.not.(cosmo.and.poisson))then
+        write(*,*)'Error: smooth_gravity requires cosmo=.true. and poisson=.true.'
+        nml_ok=.false.
+     endif
+#if defined(_CUDA) || defined(_METAL)
+     write(*,*)'Error: smooth_gravity is not implemented on GPU'
+     nml_ok=.false.
+#endif
+  else if(dr_smooth_pkpc>0d0)then
+     write(*,*)'Warning: dr_smooth_pkpc is ignored because smooth_gravity=.false.'
+  endif
+
+  !-----------------------------------
   ! Check the length of initfile
   !-----------------------------------
   do i=levelmin,nlevelmax
@@ -1850,6 +1876,8 @@ subroutine m_read_params(pst)
   s%r%gravity_params=gravity_params
   s%r%cic_levelmax=cic_levelmax
   s%r%cg_levelmin=cg_levelmin
+  s%r%smooth_gravity=smooth_gravity
+  s%r%dr_smooth_pkpc=dr_smooth_pkpc
   s%r%fast_solver=fast_solver
   s%r%part_mass_deposition_scheme=part_mass_deposition_scheme
   s%r%part_dep_algo=part_dep_algo

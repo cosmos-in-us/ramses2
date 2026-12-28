@@ -988,7 +988,11 @@ subroutine make_bc_rhs(s,ilevel,icount)
      do ind=1,twotondim
 
         ! Init BC-modified RHS to rho - offset :
-        m%f(ind,2,igrid) = fourpi*(m%rho(ind,igrid) - offset)
+        if(r%smooth_gravity)then
+           m%f(ind,2,igrid) = fourpi*(m%rho_smooth(ind,igrid) - offset)
+        else
+           m%f(ind,2,igrid) = fourpi*(m%rho(ind,igrid) - offset)
+        endif
 
         ! Do not process masked cells
         if(m%f(ind,3,igrid)<=0.0) cycle

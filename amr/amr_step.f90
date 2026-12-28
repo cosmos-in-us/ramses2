@@ -22,6 +22,7 @@ recursive subroutine m_amr_step(pst,ilevel,icount,done)
   use synchro_hydro_fine_module, only: m_synchro_hydro_fine, r_gravity_hydro_fine
   use source_hydro_fine_module, only: r_source_hydro_fine
   use interpol_phi_module, only: r_save_phi_old
+  use smooth_rho_module, only: r_smooth_rho
   use godunov_fine_module, only: r_godunov_fine,r_set_unew,r_set_uold,r_nimhd_fine
   use cooling_fine_module, only: r_cooling_fine
   use newdt_fine_module, only: m_newdt_fine,r_broadcast_dt,in_broadcast_dt_t
@@ -220,6 +221,9 @@ recursive subroutine m_amr_step(pst,ilevel,icount,done)
 
      ! Save old potential for time-extrapolation at level boundaries
      call r_save_phi_old(pst,ilevel,1)
+
+     ! Smooth the source term below dr_smooth_pkpc
+     if(r%smooth_gravity)call r_smooth_rho(pst,ilevel,1)
 
      ! Compute new gravitational potential
      if(ilevel > r%levelmin)then

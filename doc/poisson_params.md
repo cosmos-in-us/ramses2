@@ -16,6 +16,8 @@ Two different Poisson solvers are available in RAMSES: conjugate gradient (CG) a
 | `mg_safe_mode_reset` | `integer` | 0  | Number of solves a level stays in Multigrid safe mode once it has switched to it, counting the solve that triggered the switch (`0` = never reset, `1` = only that solve). The state is saved in the restart files. |
 | `ngridmax_mg`       | `integer` | 0  | Maximum number of octs per MPI rank for the multigrid solver. 0 means `ngridmax`/7. |
 | `cg_levelmin`       | `integer`  | 999 | Minimum level from which the Conjugate Gradient solver is used in place of the Multigrid solver. |
+| `smooth_gravity`    | `logical`  | .false. | Smooth the source term of the Poisson equation on the physical scale `dr=dr_smooth_pkpc`. For a cell size `dx`, the solver uses the true density if `dx>dr`, `(1-w)*rho+w*rho_parent` with `w=log2(dr/dx)` if `dr/2<dx<=dr`, and the smoothed density of the parent cell if `dx<=dr/2`. `levelmin` is never smoothed. All other physics uses the true density. Requires `cosmo=.true.`. Not available on GPU. |
+| `dr_smooth_pkpc`    | `real`     | -1  | Smoothing scale in proper kpc used by `smooth_gravity`. If not set, `dr_min_pkpc` in `&REFINE_PARAMS` is used. |
 
 ## Particle mass deposition and force interpolation
 

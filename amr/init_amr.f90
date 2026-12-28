@@ -174,6 +174,10 @@ subroutine init_amr(r,g,m,type)
      allocate(m%phi_old(1:twotondim,1:m%ngridmax+m%ncachemax))
      m%f=0d0
      m%rho=0d0
+     if(r%smooth_gravity)then
+        allocate(m%rho_smooth(1:twotondim,1:m%ngridmax+m%ncachemax))
+        m%rho_smooth=0d0
+     endif
      m%phi=0d0
      m%nref=0d0
      m%phi_old=0d0

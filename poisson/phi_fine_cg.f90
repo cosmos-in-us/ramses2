@@ -377,7 +377,11 @@ subroutine cmp_residual_cg(s,ilevel,icount,rhs_norm2)
      do ind=1,twotondim
 
         ! BC-modified RHS: source term plus boundary values
-        bc_rhs=fact*(m%rho(ind,igrid)-offset)
+        if(r%smooth_gravity)then
+           bc_rhs=fact*(m%rho_smooth(ind,igrid)-offset)
+        else
+           bc_rhs=fact*(m%rho(ind,igrid)-offset)
+        endif
 
         ! Zero-BC operator applied to the current potential
         residu=m%phi(ind,igrid)
