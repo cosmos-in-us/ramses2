@@ -444,6 +444,8 @@ subroutine m_read_params(pst)
   real(kind=8)::J21=0,a_spec=1,z_ave=0,z_reion=8.5,cooling_uvb_delta=0.05d0
   integer::eos_type=1 ! 1=isothermal, 2=polytrope, 3=isothermal+polytrope
   real(kind=8)::eos_nH=huge(1d0),eos_index=1,eos_T2=10
+  real(kind=8)::jeans_ncells=-1.0  ! Jeans pressure floor: cells per Jeans length (<=0: off)
+  real(kind=8)::dr_jeans_pkpc=-1.0 ! Jeans pressure floor: cell size in proper kpc
   real(kind=8)::T2max=huge(1d0)
   logical::neq_chem=.false. ! Non-equilibrium cooling -------------------
   logical::is_init_xion=.false.   ! Initialize ionization from T profile?
@@ -738,7 +740,7 @@ subroutine m_read_params(pst)
   namelist/cooling_params/neq_chem,cooling,metal,isothermal,haardt_madau,J21 &
        & ,eos_type,eos_nH,eos_index,eos_T2, mu_mol, X_H, Y_He &
        & ,a_spec,self_shielding,z_ave,z_reion,T2max,cooling_ism &
-       & ,cooling_uvb_delta &
+       & ,cooling_uvb_delta,jeans_ncells,dr_jeans_pkpc &
        & ,isHe, isH2, is_init_xion, neq_Tconst, upload_equilibrium_x, neq_coupled &
        & ,rtz_cooling, rtz_equilibrium_test, rtz_include_collisional_ionization &
        & ,rtz_include_photoionization, rtz_include_cosmic_ray_ionization &
@@ -1233,6 +1235,25 @@ subroutine m_read_params(pst)
      write(*,*)'Error: unknown refine_scheme: ',trim(refine_scheme)
      nml_ok=.false.
   end select
+
+  !-----------------------------------
+  ! Check Jeans pressure floor parameters
+  !-----------------------------------
+  if(jeans_ncells>0d0)then
+     if(dr_jeans_pkpc<=0d0)dr_jeans_pkpc=dr_min_pkpc
+     if(dr_jeans_pkpc<=0d0)then
+        write(*,*)'Error: jeans_ncells requires dr_jeans_pkpc > 0 or dr_min_pkpc > 0'
+        nml_ok=.false.
+     endif
+     if(isothermal.or..not.(cooling.or.cooling_ism.or.neq_chem))then
+        write(*,*)'Error: jeans_ncells requires gas cooling and isothermal=.false.'
+        nml_ok=.false.
+     endif
+#if defined(_CUDA) || defined(_METAL)
+     write(*,*)'Error: jeans_ncells is not implemented on GPU'
+     nml_ok=.false.
+#endif
+  endif
 
   !-----------------------------------
   ! Check the length of initfile
@@ -2150,6 +2171,8 @@ subroutine m_read_params(pst)
   s%r%eos_nH=eos_nH
   s%r%eos_index=eos_index
   s%r%eos_T2=eos_T2
+  s%r%jeans_ncells=jeans_ncells
+  s%r%dr_jeans_pkpc=dr_jeans_pkpc
   s%r%T2max=T2max
   s%r%mu_mol=mu_mol
   s%r%X_H=X_H

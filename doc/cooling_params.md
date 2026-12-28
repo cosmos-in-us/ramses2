@@ -11,6 +11,8 @@ The namelist block `&COOLING_PARAMS` is used to specify parameters controlling g
 | `eos_nH`            | `real`     | 1d50    | Characteristic density (in units of [H/cc]) used in the polytropic EoS. |
 | `eos_T2`            | `real`     | 10      | Temperature (T/mu in units of [K]) of the isothermal EoS or temperature of the polytropic EoS at the characteristic density. |
 | `eos_index`         | `real`     | 1       | Power law density dependance of the polytropic EoS. `eos_index=1` is equivalent to the isothermal case `eos_type=1`. |
+| `jeans_ncells`      | `real`     | -1      | If positive, impose a pressure floor so that the Jeans length is resolved by at least `jeans_ncells` cells of size `dr_jeans_pkpc`. It replaces the EoS set by `eos_type`. Requires gas cooling and `isothermal=.false.`. Not available on GPU. |
+| `dr_jeans_pkpc`     | `real`     | -1      | Cell size in proper kpc used by the Jeans pressure floor. If not set, `dr_min_pkpc` in `&REFINE_PARAMS` is used. |
 | `mu_mol`            | `real`     | 1.2195  | Mean molecular weight of the gas. Used only if `cooling_ism=.true.`. |
 | `X_H`               | `real`     | 0.76    | Hydrogen mass fraction. |
 | `Y_He`              | `real`     | 0.24    | Helium mass fraction. Try and use `X_H + Y_He = 1`. |

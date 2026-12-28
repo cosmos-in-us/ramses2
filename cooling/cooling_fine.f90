@@ -101,6 +101,7 @@ subroutine cooling_fine(r,g,m,c,tables,ilevel)
   real(kind=8),dimension(1:nvector)::nH,T2,delta_T2,ekk,err,emag
   real(kind=8),dimension(1:nvector)::T2min,Zsolar,boost
   real(kind=8)::factor1, factor2, factor3
+  real(kind=8)::T2_jeans
   !  logical,dimension(1:nvector)::cooling_on=.true.
 #ifdef DO_RTZ
   integer::jj,counter,e_counter
@@ -138,6 +139,12 @@ subroutine cooling_fine(r,g,m,c,tables,ilevel)
   if(r%cosmo)then
      nCOM = 200.0*g%omega_b*rhoc*(g%h0/100)**2/g%aexp**3*c%X/mH
      nH_eos = MAX(nCOM,nH_eos)
+  endif
+
+  ! Jeans pressure floor: effective T/mu in K for nH=1 H/cc
+  if(r%jeans_ncells>0d0)then
+     T2_jeans = factG_in_cgs*mH**2/(r%gamma*pi*kB*r%X_H) &
+          & *(r%jeans_ncells*r%dr_jeans_pkpc*kpc2cm)**2
   endif
 
   ! Loop over cells
@@ -299,7 +306,11 @@ subroutine cooling_fine(r,g,m,c,tables,ilevel)
         ! floor or for isothermal/polytropic EOS.
         ! You can put your own polytrope EOS here.
         !==========================================
-        if(r%eos_type==1)then ! Strictly isothermal
+        if(r%jeans_ncells>0d0)then ! Jeans pressure floor
+           do i=1,nleaf
+              T2min(i) = T2_jeans*nH(i)
+           end do
+        else if(r%eos_type==1)then ! Strictly isothermal
            do i=1,nleaf
               T2min(i) = r%eos_T2
            end do
