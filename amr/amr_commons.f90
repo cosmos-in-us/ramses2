@@ -347,6 +347,7 @@ module amr_commons
      real(kind=8)::eos_nH=1d50,eos_index=1d0,eos_T2=10d0
      real(kind=8)::jeans_ncells=-1.0  ! Jeans pressure floor: cells per Jeans length (<=0: off)
      real(kind=8)::dr_jeans_pkpc=-1.0 ! Jeans pressure floor: cell size in proper kpc
+     real(kind=8)::T2_jeans=0.0       ! Jeans pressure floor: T/mu in K for nH=1 H/cc (0: off)
      real(kind=8)::T2max
      real(kind=8)::mu_mol       = 1.2195d0           ! Mean molecular weight (std ISM value)
      real(kind=8)::X_H          = 0.7600d0           !                Hydrogen mass fraction

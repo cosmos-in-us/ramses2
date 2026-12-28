@@ -113,7 +113,7 @@ subroutine star_formation(r,g,m,s,ilevel,mstar_loc)
   integer(kind=8)::nsite8
   real(kind=8)::scale_nH,scale_T2,scale_l,scale_d,scale_t,scale_v
   real(kind=8)::dx,vol,factG,n_star,nCOM,d,d0,mstar,dstar,t_ff,mcell,mgas,mask,PoissMean,Rand
-  real(kind=8)::sfr_ff,t_dyn,p,cs2,sigma2,alpha_vir,sigs,scrit,Mach2,b_turb
+  real(kind=8)::sfr_ff,t_dyn,p,p_th,cs2,sigma2,alpha_vir,sigs,scrit,Mach2,b_turb
 #ifndef WITHOUTMPI
   integer::info
   integer,dimension(1:g%ncpu)::nsite_cpu_tot,nstar_cpu_tot
@@ -162,6 +162,10 @@ subroutine star_formation(r,g,m,s,ilevel,mstar_loc)
         ! Select dense enough cells
         d = m%uold(ind,1,igrid)
         ok = ok .and. d > d0
+        ! Select cold enough cells, without the Jeans pressure floor
+        p = m%uold(ind,5,igrid)
+        p_th = p - r%T2_jeans*d*scale_nH*d/scale_T2
+        if(r%T2_star>0d0)ok = ok .and. p_th/d*scale_T2 <= r%T2_star
         ! Select cells in zoom region
         if(r%ivar_refine>0)then
            mask = m%uold(ind,r%ivar_refine,igrid)
@@ -221,14 +225,17 @@ subroutine star_formation(r,g,m,s,ilevel,mstar_loc)
         ! Select dense enough cells
         d = m%uold(ind,1,igrid)
         ok = ok .and. d > d0
+        ! Select cold enough cells, without the Jeans pressure floor
+        p = m%uold(ind,5,igrid)
+        p_th = p - r%T2_jeans*d*scale_nH*d/scale_T2
+        if(r%T2_star>0d0)ok = ok .and. p_th/d*scale_T2 <= r%T2_star
         ! Select cells in zoom region
         if(r%ivar_refine>0)then
            mask = m%uold(ind,r%ivar_refine,igrid)
            ok = ok .and. mask > r%var_cut_refine
         endif
         ! Compute sound speed squared
-        p = m%uold(ind,5,igrid)
-        cs2 = max(dble(r%gamma)*p/d,dble(r%smallc)**2)
+        cs2 = max(dble(r%gamma)*p_th/d,dble(r%smallc)**2)
         ! Turbulence 1D velocity dispersion
         sigma2 = 0d0
         if(r%sgs_turb)then

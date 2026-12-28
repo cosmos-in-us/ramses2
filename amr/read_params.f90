@@ -2177,6 +2177,10 @@ subroutine m_read_params(pst)
   s%r%mu_mol=mu_mol
   s%r%X_H=X_H
   s%r%Y_He=Y_He
+  ! Jeans pressure floor: T/mu in K for nH=1 H/cc
+  if(jeans_ncells>0d0)then
+     s%r%T2_jeans=factG_in_cgs*mH**2/(s%r%gamma*pi*kB*s%r%X_H)*(jeans_ncells*dr_jeans_pkpc*kpc2cm)**2
+  endif
   s%r%neq_chem=neq_chem
   s%r%is_init_xion=is_init_xion
   s%r%isHe=isHe
